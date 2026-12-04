@@ -9,19 +9,23 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@v4
 
       - name: Unzip project
-        run: |
-          unzip PhotoStudioAndroid_Source.zip -d extracted
+        run: unzip PhotoStudioAndroid_Source.zip -d extracted
 
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - uses: android-actions/setup-android@v3
+      - name: Setup Android SDK
+        run: |
+          SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f | head -n 1)
+          yes | "$SDKMANAGER" --licenses || true
+          "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0"
 
       - uses: gradle/actions/setup-gradle@v4
         with:
@@ -36,4 +40,4 @@ jobs:
         with:
           name: PhotoStudio-APK
           path: extracted/PhotoStudioAndroid/app/build/outputs/apk/debug/app-debug.apk
-          
+        
